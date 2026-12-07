@@ -4,7 +4,7 @@
 
 - Confirme acesso ao repositório, ao npm e à sessão do Codex. Confira `node -v`, `pnpm -v`, `codex --version` e `codex login status`. Veja a cota em `/status`.
 - Na branch `laboratorios`, rode `pnpm run setup`, `pnpm test` e `pnpm dev`. Abra a URL depois de `Checkout:`. Finalize um Kit Clássico sem cupom e confira frete zero e total de R$ 100,00. Pare com `Ctrl+C`.
-- Use um terminal para servidor, outro para verificações e outro para o Codex, todos no clone de trabalho. Confira `git branch --show-current` e leia `LAB.md`. [Preparação do aluno](aluno.md#preparação-comum)
+- Use um terminal para servidor, outro para verificações e outro para o Codex, todos no clone de trabalho. Confira `git branch --show-current` e leia `LAB.md` para conhecer o problema e a técnica; use `LAB.HOWTO.md` para o passo a passo. [Preparação do aluno](aluno.md#preparação-comum)
 
 ## Durante
 
