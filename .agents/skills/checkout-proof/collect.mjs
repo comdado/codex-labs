@@ -3,16 +3,12 @@ import { closeSync, existsSync, mkdirSync, openSync, realpathSync, writeFileSync
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
 import { isDeepStrictEqual } from "node:util"
 
+const root = realpathSync(resolve(import.meta.dirname, "../../.."))
+
 function evidenceDirectory(destination) {
   const target = resolve(destination)
   const existed = existsSync(target)
   const directory = existed ? realpathSync(target) : join(realpathSync(dirname(target)), basename(target))
-  const workspace = realpathSync(process.cwd())
-  let repository = workspace
-  while (repository !== dirname(repository) && !existsSync(join(repository, ".git"))) {
-    repository = dirname(repository)
-  }
-  const root = existsSync(join(repository, ".git")) ? repository : workspace
   const location = relative(root, directory)
   if (!location || (location !== ".." && !location.startsWith(".." + sep) && !isAbsolute(location))) {
     throw new Error("Escolha um diretório de evidências fora do clone e da cópia do exercício.")
@@ -88,7 +84,7 @@ async function collect([apiUrl, destination, ...extra]) {
   try {
     const log = openSync(testsPath, "wx")
     try {
-      const result = spawnSync("pnpm", ["test"], { stdio: ["ignore", log, log] })
+      const result = spawnSync("pnpm", ["test"], { cwd: root, stdio: ["ignore", log, log] })
       report.tests.exitCode = result.status
       if (result.error) throw new Error(`Falha ao executar pnpm test: ${result.error.message}`)
       if (result.signal) throw new Error(`pnpm test foi interrompido por ${result.signal}.`)

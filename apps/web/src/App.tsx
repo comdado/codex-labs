@@ -4,8 +4,6 @@ import type { Order } from "../../../packages/checkout/src/order.ts"
 import type { Product } from "../../../packages/checkout/src/catalog.ts"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
 const formatPrice = (cents: number) => money.format(cents / 100)
@@ -24,20 +22,17 @@ export function App() {
   const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "failed">("loading")
   const [catalogAttempt, setCatalogAttempt] = useState(0)
   const [quantities, setQuantities] = useState<Record<string, number>>({})
-  const [coupon, setCoupon] = useState("")
   const [problem, setProblem] = useState<RequestProblem | null>(null)
   const [order, setOrder] = useState<Order | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const firstAddButton = useRef<HTMLButtonElement>(null)
   const confirmationHeading = useRef<HTMLHeadingElement>(null)
-  const couponInput = useRef<HTMLInputElement>(null)
   const items = products.flatMap((product) => {
     const quantity = quantities[product.id] || 0
     return quantity > 0 ? [{ ...product, quantity }] : []
   })
   const units = items.reduce((count, item) => count + item.quantity, 0)
   const subtotal = items.reduce((total, item) => total + item.quantity * item.unitPriceCents, 0)
-  const couponInvalid = problem?.code === "COUPON_INVALID" || problem?.code === "COUPON_FORMAT_INVALID"
 
   useEffect(() => {
     const controller = new AbortController()
@@ -62,10 +57,6 @@ export function App() {
     if (order) confirmationHeading.current?.focus()
   }, [order])
 
-  useEffect(() => {
-    if (couponInvalid && !submitting) couponInput.current?.focus()
-  }, [couponInvalid, submitting])
-
   function startNewOrder() {
     setOrder(null)
     firstAddButton.current?.focus()
@@ -89,7 +80,6 @@ export function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: items.map(({ id, quantity }) => ({ productId: id, quantity })),
-          couponCode: coupon.trim() || undefined,
         }),
       })
       const result = await response.json()
@@ -99,7 +89,6 @@ export function App() {
       }
       setOrder(result)
       setQuantities({})
-      setCoupon("")
     } catch {
       setProblem({ message: "Não foi possível acessar o serviço de pedidos. Tente novamente." })
     } finally {
@@ -218,16 +207,6 @@ export function App() {
                   <p id="shipping-note" className="mt-2 text-xs leading-relaxed text-muted-foreground">
                     Frete de R$ 10,00. Grátis a partir de R$ 100,00 após descontos.
                   </p>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="coupon">Cupom de desconto</Label>
-                  <Input id="coupon" ref={couponInput} value={coupon} placeholder="Digite o código" maxLength={64} autoComplete="off"
-                    disabled={submitting} aria-invalid={couponInvalid || undefined}
-                    aria-describedby={couponInvalid ? "order-problem" : undefined} onChange={(event) => {
-                      setCoupon(event.target.value)
-                      setProblem(null)
-                    }}
-                  />
                 </div>
                 {problem && (
                   <p id="order-problem" role="alert" className="mt-3 rounded-md bg-destructive/8 px-3 py-2 text-sm font-medium text-destructive">
