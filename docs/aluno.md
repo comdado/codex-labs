@@ -1,6 +1,6 @@
 # Guia do aluno
 
-Cada atividade tem uma branch e dois documentos na raiz: `LAB.md` apresenta o problema, a técnica e o resultado esperado; `LAB.HOWTO.md` contém o passo a passo, os comandos e a coleta de evidências. Os dez laboratórios e a demonstração somam 5 h 10 min. Siga o [início rápido](../README.md) e o [checklist](checklist.md).
+Cada atividade tem uma branch e dois documentos na raiz: `LAB.md` apresenta o problema, a técnica e o resultado esperado; `LAB.HOWTO.md` contém o passo a passo, os comandos e a coleta de evidências. Os dez laboratórios e a demonstração somam 5 h 40 min, além da instalação e dos intervalos. Siga o [início rápido](../README.md) e o [checklist](checklist.md).
 
 | Atividade | Enunciado | Como fazer | Tempo |
 | --- | --- | --- | ---: |
@@ -10,7 +10,7 @@ Cada atividade tem uma branch e dois documentos na raiz: `LAB.md` apresenta o pr
 | [04. MCP e sandbox](#04-mcp-e-sandbox) | [lab/04](https://github.com/comdado/codex-labs/blob/lab/04/LAB.md) | [LAB.HOWTO.md](https://github.com/comdado/codex-labs/blob/lab/04/LAB.HOWTO.md) | 25 min |
 | [05. Validação de quantidade e hook](#05-validação-de-quantidade-e-hook) | [lab/05](https://github.com/comdado/codex-labs/blob/lab/05/LAB.md) | [LAB.HOWTO.md](https://github.com/comdado/codex-labs/blob/lab/05/LAB.HOWTO.md) | 30 min |
 | [06. Loop com regra de parada](#06-loop-com-regra-de-parada) | [lab/06](https://github.com/comdado/codex-labs/blob/lab/06/LAB.md) | [LAB.HOWTO.md](https://github.com/comdado/codex-labs/blob/lab/06/LAB.HOWTO.md) | 30 min |
-| [07. A mesma funcionalidade, dois fluxos](#07-a-mesma-funcionalidade-dois-fluxos) | [lab/07](https://github.com/comdado/codex-labs/blob/lab/07/LAB.md) | [LAB.HOWTO.md](https://github.com/comdado/codex-labs/blob/lab/07/LAB.HOWTO.md) | 30 min |
+| [07. A mesma funcionalidade, dois fluxos](#07-a-mesma-funcionalidade-dois-fluxos) | [lab/07](https://github.com/comdado/codex-labs/blob/lab/07/LAB.md) | [LAB.HOWTO.md](https://github.com/comdado/codex-labs/blob/lab/07/LAB.HOWTO.md) | 60 min |
 | [08. Manager e duas entregas em paralelo](#08-manager-e-duas-entregas-em-paralelo) | [lab/08](https://github.com/comdado/codex-labs/blob/lab/08/LAB.md) | [LAB.HOWTO.md](https://github.com/comdado/codex-labs/blob/lab/08/LAB.HOWTO.md) | 35 min |
 | [09. Skill de validação](#09-skill-de-validação) | [lab/09](https://github.com/comdado/codex-labs/blob/lab/09/LAB.md) | [LAB.HOWTO.md](https://github.com/comdado/codex-labs/blob/lab/09/LAB.HOWTO.md) | 30 min |
 | [10. Goal com pausa e retomada](#10-goal-com-pausa-e-retomada) | [lab/10](https://github.com/comdado/codex-labs/blob/lab/10/LAB.md) | [LAB.HOWTO.md](https://github.com/comdado/codex-labs/blob/lab/10/LAB.HOWTO.md) | 45 min |
@@ -183,6 +183,8 @@ Se quiser comparar as integrações, use o mesmo exercício, modelo, esforço e 
 [Problema, técnica e resultado esperado](https://github.com/comdado/codex-labs/blob/lab/06/LAB.md) · [Passo a passo e comandos](https://github.com/comdado/codex-labs/blob/lab/06/LAB.HOWTO.md)
 
 ## 07. A mesma funcionalidade, dois fluxos
+
+Compare conversa direta com SDD usando GitHub Spec Kit: investigue no Plan Mode do Codex, registre especificação, plano e tarefas e implemente a mesma funcionalidade. Prepare Python, uv e Spec Kit antes da atividade, conforme o roteiro.
 
 [Problema, técnica e resultado esperado](https://github.com/comdado/codex-labs/blob/lab/07/LAB.md) · [Passo a passo e comandos](https://github.com/comdado/codex-labs/blob/lab/07/LAB.HOWTO.md)
 
