@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { execFile, spawn } from "node:child_process"
+import { spawn } from "node:child_process"
 import { once } from "node:events"
 import { cp, mkdtemp, rm, symlink } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -7,19 +7,15 @@ import { basename, join, resolve } from "node:path"
 import { createInterface } from "node:readline"
 import { DatabaseSync } from "node:sqlite"
 import test from "node:test"
-import { promisify } from "node:util"
 
 const root = resolve(import.meta.dirname, "..")
 
 function start(directory: string) {
-  const isWindows = process.platform === "win32"
-  const child = spawn("pnpm", ["dev"], {
+  const child = spawn(process.execPath, ["scripts/dev.mjs"], {
     cwd: directory,
     stdio: ["ignore", "pipe", "inherit"],
-    detached: !isWindows,
-    shell: isWindows,
   })
-  const closed = once(child, "close")
+  const exited = once(child, "exit")
   const output = createInterface({ input: child.stdout })
   const ready = new Promise<string>((resolve) => {
     output.on("line", (line) => {
@@ -30,14 +26,11 @@ function start(directory: string) {
   return {
     url: Promise.race([
       ready,
-      closed.then(([code]) => { throw new Error(`Checkout encerrou antes de iniciar (${code}).`) }),
+      exited.then(([code]) => { throw new Error(`Checkout encerrou antes de iniciar (${code}).`) }),
     ]),
     async close() {
-      if (child.pid && child.exitCode === null && child.signalCode === null) {
-        if (isWindows) await promisify(execFile)("taskkill", ["/pid", String(child.pid), "/t", "/f"])
-        else process.kill(-child.pid, "SIGTERM")
-      }
-      await closed
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM")
+      await exited
       output.close()
     },
   }
