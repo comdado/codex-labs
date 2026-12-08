@@ -111,6 +111,7 @@ async function collect([apiUrl, destination, ...extra]) {
       const { status, body } = order.post
       if (status !== 201) throw new Error(`${order.name}: esperava POST HTTP 201; recebi ${status}.`)
       if (typeof body?.id !== "string" || !body.id) throw new Error(`${order.name}: POST não retornou ID.`)
+      if (Object.hasOwn(body, "itemCount")) throw new Error(`${order.name}: POST retornou itemCount.`)
       for (const [field, expected] of Object.entries(order.expected)) {
         if (body[field] !== expected) {
           throw new Error(`${order.name}: ${field} esperado ${expected}; recebido ${body[field]}.`)
@@ -125,7 +126,10 @@ async function collect([apiUrl, destination, ...extra]) {
       order.get = await request(apiUrl, "GET", `/api/orders/${encodeURIComponent(body.id)}`)
       save()
       if (order.get.status !== 200) throw new Error(`${order.name}: esperava GET HTTP 200; recebi ${order.get.status}.`)
-      if (!isDeepStrictEqual(order.get.body, body)) throw new Error(`${order.name}: o GET diverge do pedido criado.`)
+      const itemCount = order.request.items.reduce((total, item) => total + item.quantity, 0)
+      if (!isDeepStrictEqual(order.get.body, { ...body, itemCount })) {
+        throw new Error(`${order.name}: o GET diverge do pedido criado acrescido de itemCount=${itemCount}.`)
+      }
     }
     report.ok = true
   } catch (error) {
