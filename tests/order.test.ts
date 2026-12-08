@@ -26,6 +26,18 @@ test("limita o desconto ao subtotal e calcula frete após aplicar cupom", () => 
   assert.equal(order.totalCents, 1000)
 })
 
+test("concede frete grátis no limite após aplicar o cupom", () => {
+  const product = { ...catalog[0], unitPriceCents: 13000 }
+  const order = calculateOrder(
+    { items: [{ productId: product.id, quantity: 1 }], couponCode: "TREINO30" },
+    [product],
+  )
+
+  assert.equal(order.discountCents, 3000)
+  assert.equal(order.shippingCents, 0)
+  assert.equal(order.totalCents, 10000)
+})
+
 test("rejeita produto desconhecido", () => {
   assert.throws(
     () => calculateOrder({ items: [{ productId: "inexistente", quantity: 1 }] }, catalog),
