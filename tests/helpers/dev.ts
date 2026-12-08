@@ -9,7 +9,7 @@ import type { TestContext } from "node:test"
 const root = resolve(import.meta.dirname, "../..")
 
 function start(directory: string) {
-  const child = spawn("pnpm", ["dev"], {
+  const child = spawn(process.execPath, ["scripts/dev.mjs"], {
     cwd: directory,
     stdio: ["ignore", "pipe", "inherit"],
   })
