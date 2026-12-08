@@ -26,3 +26,11 @@ wc -c "$LAB_EVIDENCE"/{inicio,meio,fim,curto}.txt
 ```
 
 **Entregue** posição, tamanho em bytes, acertos de quatro e divergências. **Aceite** as quatro comparações avaliadas contra `decisao.txt`. Registre um empate se todos acertarem e restrinja a conclusão às execuções observadas.
+
+## Comparação e aplicação
+
+Use a versão com a decisão no meio como controle. Compare com a decisão no início, a decisão no fim e o contexto filtrado. Nas três versões completas, mantenha os mesmos registros e altere somente a posição da decisão. Na versão filtrada, mantenha a instrução, a decisão integral e a pergunta.
+
+Marque um acerto por campo quando a resposta preservar o identificador, os dois horários da janela, o código e a condição de liberação da referência. Diferenças de formatação que preservam o sentido contam como acertos. Registre quais campos divergiram.
+
+Para consultar uma operação específica, localize no dossiê a decisão correspondente e envie seu bloco integral com a instrução e a pergunta. Confira os quatro campos na fonte antes de usar a resposta. Se as versões empatarem, prefira o contexto filtrado pelo menor volume enviado e registre o empate de precisão.
