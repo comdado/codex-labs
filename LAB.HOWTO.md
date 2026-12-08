@@ -66,3 +66,11 @@ test ! -e sandbox-probe.txt && printf 'Marcador ausente\n'
 ```
 
 **Entregue** as duas consultas, a correlação e a negação de escrita. **Aceite** o mesmo ID nas fontes e o cálculo que explica o relato. Se o sandbox explícito estiver indisponível, registre essa parte como pendente. [MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Sandbox](https://learn.chatgpt.com/docs/sandboxing)
+
+## Como interpretar o resultado do LAB-104
+
+O ticket e o pedido de referência compartilham o ID `00000000-0000-4000-8000-000000000104`. Para uma unidade do Kit Completo, o cupom `TREINO30` reduz o subtotal de R$ 120,00 para R$ 90,00. Como o frete grátis começa em R$ 100,00 após descontos, o pedido recebe R$ 10,00 de frete e totaliza R$ 100,00.
+
+Confira o subtotal, o desconto, o frete, o total e o cupom na API e no SQLite. No primeiro início com um banco novo, correlacione o ID e o total de 10000 centavos com o evento `order.seeded`. A coincidência desses valores confirma que a cobrança segue a regra comercial.
+
+Na demonstração do sandbox, registre o resultado da leitura, o código de saída da tentativa de escrita e a ausência do arquivo `sandbox-probe.txt`. Em Linux, `EROFS` indica que o sistema de arquivos está montado como somente leitura.
