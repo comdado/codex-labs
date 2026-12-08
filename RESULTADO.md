@@ -35,3 +35,26 @@ Usei Node.js 24.22.3, pnpm 11.25.0, `pnpm run setup` e `pnpm dev` com API em `12
 - `pnpm test` aprovou os 9 testes, com a porta do teste de reinício isolada.
 - `pnpm typecheck`, `pnpm build` e `git diff --check` passaram.
 - As evidências locais estão em `/tmp/codex-evidence-labs-LdmSqx/01`. As sessões do Codex estão em `prompt-*.txt`, `resposta-*.txt` e `codex-*.jsonl`. A reprodução está em `antes/` e a execução final em `final/`, com capturas, DOM, respostas HTTP e a correlação em `correlacao.json`.
+
+## Regressão executável no Chrome
+
+Com o Google Chrome instalado, execute `pnpm run setup` e `pnpm test:e2e`. O teste abre a URL emitida pelo mesmo script de `pnpm dev`, finaliza os quatro pedidos com os controles do checkout e compara cada ID e os valores da confirmação com o POST, o GET e o SQLite. O banco é criado em um diretório temporário.
+
+Para repetir a prova na versão original a partir desta branch, copie a mesma infraestrutura de teste para uma extração de `7e4b9c6` e execute o mesmo comando.
+
+```sh
+base=$(mktemp -d)
+git archive 7e4b9c6 AGENTS.md pnpm-workspace.yaml tsconfig.json apps packages scripts tests |
+  tar -xf - -C "$base"
+cp package.json pnpm-lock.yaml "$base/"
+cp tests/checkout.e2e.ts "$base/tests/"
+cp tests/helpers/dev.ts "$base/tests/helpers/"
+(cd "$base" && pnpm run setup && pnpm test:e2e)
+```
+
+| Código do checkout | Saída de `pnpm test:e2e` | Resultado observado |
+| --- | ---: | --- |
+| `7e4b9c6` | 1 | `AssertionError [ERR_ASSERTION]: Kit Clássico: frete e total em centavos`. Observado 1000/11000, esperado 0/10000. |
+| `a7f0799` | 0 | Frete/total de 0/10000 no Clássico, 1000/10999 no Essencial, 0/10001 no Plus e 1000/10000 no Completo com `TREINO30`. |
+
+A prova usou Chrome 158.0.8127.107. Os arquivos de teste, o helper, o manifesto e o lockfile tiveram hashes idênticos nas duas execuções. Os logs, códigos de saída e hashes estão em `e2e/` no diretório local de evidências.
