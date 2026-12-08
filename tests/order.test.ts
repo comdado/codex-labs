@@ -16,6 +16,26 @@ test("calcula frete no limite e em cada centavo vizinho", () => {
   }
 })
 
+for (const [subtotal, shipping, total] of [
+  [12999, 1000, 10999],
+  [13000, 0, 10000],
+  [13001, 0, 10001],
+] as const) {
+  test(`calcula frete com TREINO30 para subtotal de ${subtotal} centavos`, () => {
+    const product = { ...catalog[0], unitPriceCents: subtotal }
+    const order = calculateOrder({
+      items: [{ productId: product.id, quantity: 1 }],
+      couponCode: " treino30 ",
+    }, [product])
+
+    assert.equal(order.couponCode, "TREINO30")
+    assert.equal(order.subtotalCents, subtotal)
+    assert.equal(order.discountCents, 3000)
+    assert.equal(order.shippingCents, shipping)
+    assert.equal(order.totalCents, total)
+  })
+}
+
 test("limita o desconto ao subtotal e calcula frete após aplicar cupom", () => {
   const original = catalog[0]
   const products = [{ ...original, unitPriceCents: 1500 }]
