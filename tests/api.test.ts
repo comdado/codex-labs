@@ -36,17 +36,25 @@ test("registra pedidos concorrentes, recupera por ID e mantém os valores no SQL
 
 test("rejeita cupom inválido e carrinho vazio sem persistir pedidos", async (context) => {
   const api = await startApi(context)
-  const invalidCoupon = await api.order({ items: [{ productId: "kit-classico", quantity: 1 }], couponCode: "OUTRO" })
-  const emptyCart = await api.order({ items: [] })
-
-  assert.equal(invalidCoupon.status, 400)
-  assert.equal(invalidCoupon.body.error.code, "COUPON_INVALID")
-  assert.equal(emptyCart.status, 400)
-  assert.equal(emptyCart.body.error.code, "ITEMS_REQUIRED")
-
   const database = new DatabaseSync(api.database, { readOnly: true })
   try {
-    assert.equal(database.prepare("SELECT count(*) AS count FROM orders").get()?.count, 0)
+    const countOrders = database.prepare("SELECT count(*) AS count FROM orders")
+    const initialCount = countOrders.get()?.count
+    const emptyCart = await api.order({ items: [] })
+
+    assert.deepEqual(emptyCart, {
+      status: 400,
+      body: { error: { code: "ITEMS_REQUIRED", message: "Selecione ao menos um item." } },
+    })
+    assert.equal(countOrders.get()?.count, initialCount)
+
+    const invalidCoupon = await api.order({ items: [{ productId: "kit-classico", quantity: 1 }], couponCode: "OUTRO" })
+
+    assert.deepEqual(invalidCoupon, {
+      status: 400,
+      body: { error: { code: "COUPON_INVALID", message: "Cupom inválido." } },
+    })
+    assert.equal(countOrders.get()?.count, initialCount)
   } finally {
     database.close()
   }
