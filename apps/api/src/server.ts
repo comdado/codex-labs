@@ -5,8 +5,6 @@ import { calculateOrder, OrderError, type OrderInput } from "../../../packages/c
 import { openStore } from "./store.ts"
 import { parseOrderInput } from "./validation.ts"
 
-const checkoutAvailable = false
-
 function sendJson(response: ServerResponse, status: number, body: unknown) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" })
   response.end(JSON.stringify(body))
@@ -49,10 +47,6 @@ export function createApi({ databasePath, log = () => {}, seedOrder }: Options) 
     const { method, url = "/" } = request
     const path = url.split("?")[0]
     try {
-      if (!checkoutAvailable && (path === "/api/health" || path === "/api/orders")) {
-        sendError(response, 503, "CHECKOUT_UNAVAILABLE", "Serviço de pedidos indisponível. Tente novamente.")
-        return
-      }
       if (method === "GET" && path === "/api/health") {
         sendJson(response, 200, { status: "ok" })
         return
