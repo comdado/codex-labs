@@ -5,16 +5,20 @@ import { cp, mkdtemp, rm, symlink } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 import { createInterface } from "node:readline"
+import { DatabaseSync } from "node:sqlite"
 import test from "node:test"
 
 const root = resolve(import.meta.dirname, "..")
 
 function start(directory: string) {
-  const child = spawn(process.execPath, ["scripts/dev.mjs"], {
+  const windows = process.platform === "win32"
+  const child = spawn("pnpm", ["dev"], {
     cwd: directory,
+    shell: windows,
+    detached: !windows,
     stdio: ["ignore", "pipe", "inherit"],
   })
-  const exited = once(child, "exit")
+  const closed = once(child, "close")
   const output = createInterface({ input: child.stdout })
   const ready = new Promise<string>((resolve) => {
     output.on("line", (line) => {
@@ -25,17 +29,25 @@ function start(directory: string) {
   return {
     url: Promise.race([
       ready,
-      exited.then(([code]) => { throw new Error(`Checkout encerrou antes de iniciar (${code}).`) }),
+      closed.then(([code]) => { throw new Error(`Checkout encerrou antes de iniciar (${code}).`) }),
     ]),
     async close() {
-      if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM")
-      await exited
+      if (child.pid && child.exitCode === null && child.signalCode === null) {
+        if (windows) {
+          const stop = spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" })
+          const [code] = await once(stop, "close")
+          assert.equal(code, 0, "Não foi possível encerrar o checkout.")
+        } else {
+          process.kill(-child.pid, "SIGTERM")
+        }
+      }
+      await closed
       output.close()
     },
   }
 }
 
-test("publica checkout e API na mesma URL e preserva pedido após reinício", { timeout: 15_000 }, async (context) => {
+test("rejeita carrinho vazio no checkout e preserva pedido válido após reinício", { timeout: 15_000 }, async (context) => {
   const directory = await mkdtemp(join(tmpdir(), "codex-labs-dev-"))
   const services: ReturnType<typeof start>[] = []
   context.after(async () => {
@@ -67,6 +79,27 @@ test("publica checkout e API na mesma URL e preserva pedido após reinício", { 
   assert.equal(created.status, 201)
   const order = await created.json()
   assert.equal(order.totalCents, 10000)
+
+  const database = new DatabaseSync(join(directory, ".data", "checkout.sqlite"), { readOnly: true })
+  try {
+    const orderCount = database.prepare("SELECT count(*) AS count FROM orders")
+    assert.equal(orderCount.get()?.count, 1)
+
+    const rejected = await fetch(url + "/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: [] }),
+    })
+
+    assert.equal(rejected.status, 400)
+    assert.equal(orderCount.get()?.count, 1)
+    assert.deepEqual(await rejected.json(), {
+      error: { code: "ITEMS_REQUIRED", message: "Selecione ao menos um item." },
+    })
+  } finally {
+    database.close()
+  }
+
   await first.close()
   await assert.rejects(fetch(url + "/api/health"))
 
