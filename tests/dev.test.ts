@@ -1,10 +1,11 @@
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
 import { once } from "node:events"
-import { cp, mkdtemp, rm, symlink } from "node:fs/promises"
+import { cp, mkdir, mkdtemp, rm, symlink } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 import { createInterface } from "node:readline"
+import { DatabaseSync } from "node:sqlite"
 import test from "node:test"
 
 const root = resolve(import.meta.dirname, "..")
@@ -50,6 +51,36 @@ test("publica checkout e API na mesma URL e preserva pedido após reinício", { 
   ))
   await symlink(join(root, "node_modules"), join(directory, "node_modules"), "junction")
 
+  const legacyOrder = {
+    id: "pedido-anterior",
+    createdAt: "2025-01-02T03:04:05.000Z",
+    items: [
+      { productId: "kit-essencial", quantity: 2, name: "Kit Essencial", unitPriceCents: 9999 },
+      { productId: "kit-classico", quantity: 3, name: "Kit Clássico", unitPriceCents: 10000 },
+    ],
+    couponCode: null,
+    subtotalCents: 49998,
+    discountCents: 0,
+    shippingCents: 0,
+    totalCents: 49998,
+  }
+  await mkdir(join(directory, ".data"))
+  const databasePath = join(directory, ".data", "checkout.sqlite")
+  const database = new DatabaseSync(databasePath)
+  database.exec(`
+    CREATE TABLE orders (
+      id TEXT PRIMARY KEY, created_at TEXT NOT NULL, subtotal_cents INTEGER NOT NULL,
+      discount_cents INTEGER NOT NULL, shipping_cents INTEGER NOT NULL, total_cents INTEGER NOT NULL,
+      coupon_code TEXT, items_json TEXT NOT NULL
+    ) STRICT;
+  `)
+  database.prepare("INSERT INTO orders VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+    legacyOrder.id, legacyOrder.createdAt, legacyOrder.subtotalCents, legacyOrder.discountCents,
+    legacyOrder.shippingCents, legacyOrder.totalCents, legacyOrder.couponCode, JSON.stringify(legacyOrder.items),
+  )
+  const originalRow = database.prepare("SELECT * FROM orders WHERE id = ?").get(legacyOrder.id)
+  database.close()
+
   const first = start(directory)
   services.push(first)
   const url = await first.url
@@ -67,6 +98,7 @@ test("publica checkout e API na mesma URL e preserva pedido após reinício", { 
   assert.equal(created.status, 201)
   const order = await created.json()
   assert.equal(order.totalCents, 10000)
+  assert.equal(Object.hasOwn(order, "itemCount"), false)
   await first.close()
   await assert.rejects(fetch(url + "/api/health"))
 
@@ -74,5 +106,15 @@ test("publica checkout e API na mesma URL e preserva pedido após reinício", { 
   services.push(restarted)
   const loaded = await fetch((await restarted.url) + "/api/orders/" + order.id)
   assert.equal(loaded.status, 200)
-  assert.deepEqual(await loaded.json(), order)
+  assert.deepEqual(await loaded.json(), { ...order, itemCount: 1 })
+
+  const legacy = await fetch((await restarted.url) + "/api/orders/" + legacyOrder.id)
+  assert.equal(legacy.status, 200)
+  assert.deepEqual(await legacy.json(), { ...legacyOrder, itemCount: 5 })
+  const reopenedDatabase = new DatabaseSync(databasePath, { readOnly: true })
+  try {
+    assert.deepEqual(reopenedDatabase.prepare("SELECT * FROM orders WHERE id = ?").get(legacyOrder.id), originalRow)
+  } finally {
+    reopenedDatabase.close()
+  }
 })

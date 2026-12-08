@@ -72,7 +72,7 @@ export function createApi({ databasePath, log = () => {}, seedOrder }: Options) 
       const orderRoute = /^\/api\/orders\/([a-zA-Z0-9-]+)$/.exec(path)
       if (method === "GET" && orderRoute) {
         const order = store.find(orderRoute[1])
-        if (order) sendJson(response, 200, order)
+        if (order) sendJson(response, 200, { ...order, itemCount: order.items.reduce((total, item) => total + item.quantity, 0) })
         else sendError(response, 404, "ORDER_NOT_FOUND", "Pedido não encontrado.")
         return
       }
