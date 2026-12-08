@@ -15,4 +15,5 @@ description: Confira as evidências do coletor checkout-proof do Codex Labs e pr
 | `completo-com-cupom` | 12000 | 3000 | 1000 | 10000 |
 
 4. Entregue uma tabela com verificação, valor esperado, valor observado, ID quando aplicável, estado e referência de evidência. Marque uma verificação como aprovada apenas se os arquivos sustentarem todos os valores esperados. Caso haja divergência, registre a falha e seu efeito.
+   Para cada pedido, use uma linha para o POST e outra para o GET. Em cada linha, registre o status HTTP e os quatro valores monetários, esperados e observados, além do ID observado e da referência à própria resposta (`orders[i].post` ou `orders[i].get`). Na linha do GET, registre se seu ID coincide com o do POST.
 5. Trabalhe somente com os arquivos coletados. As requisições e os testes são executados pelo aluno no terminal comum.
