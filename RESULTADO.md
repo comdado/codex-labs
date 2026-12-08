@@ -9,6 +9,7 @@ Os dois fluxos retornaram `itemCount: 5` para um pedido gravado com quantidades 
 | Primeiro aceite HTTP | 19,7 s | 213,4 s |
 | Turnos até esse instante | 1 | 6 |
 | Correções de produção após tentativa de aceite reprovada | 0 | 0 |
+| Correções documentais após as provas | 0 | 1. A revisão de rastreabilidade corrigiu a atribuição dos testes em T005 e T006. |
 | Critérios HTTP aprovados na primeira prova e na final | 4 de 4 | 4 de 4 |
 | Regressões da suíte | 9 de 9. O teste da API consulta uma linha inserida no formato anterior e cobre o erro 404. | 9 de 9. A suíte confere uma linha com quantidade 3, duas linhas somando 5 e um registro anterior preservado após reinício. |
 | Rastreabilidade | Enunciado, alteração da rota, testes e observações HTTP da sessão. | Discussão no Plan Mode, cinco requisitos ligados a critérios, plano técnico, oito tarefas e observações HTTP da sessão. |
@@ -20,6 +21,8 @@ O cronômetro começou no envio do enunciado em cada sessão e terminou na prime
 Em 8 de dezembro de 2026, duas sessões efêmeras independentes do Codex CLI 0.174.0 receberam o mesmo problema e os mesmos critérios sobre a base `aa4d3f0`, com `gpt-6.1-terra` e esforço `high`. Cada ambiente teve seus próprios arquivos, instalação, processo e banco. A conversa direta ocorreu em uma cópia temporária. O fluxo SDD ocorreu nesta worktree. Node.js 24.22.3 e pnpm 11.25.0 executaram `pnpm run setup` em ambos.
 
 O fluxo SDD começou com dois turnos em `collaborationMode=plan`. A revisão acrescentou a comparação da linha SQLite inteira e a distinção pelo código `ORDER_NOT_FOUND`. O GitHub Spec Kit 1.4.9, inicializado com a integração Codex, gerou especificação, plano e tarefas pelas skills `speckit-specify`, `speckit-plan` e `speckit-tasks`. A coordenação revisou cada documento antes da etapa seguinte e confirmou que código e testes ainda correspondiam à base ao liberar a implementação. [Plano discutido](specs/001-contagem-unidades/plan-mode.md) · [Especificação](specs/001-contagem-unidades/spec.md) · [Plano técnico](specs/001-contagem-unidades/plan.md) · [Tarefas](specs/001-contagem-unidades/tasks.md) · [GitHub Spec Kit](https://github.com/github/spec-kit)
+
+No momento da aprovação das tarefas, T001 já estava concluída e T002 a T008 estavam abertas. A cópia recuperada em `sdd-tasks-aprovadas.md` reproduz o SHA-256 registrado em `sdd-gate.json` (`677c6649c52af112be8e693458e974b71f907658a40d0db508b4f650282de5d2`). O commit `2d23724` marcou as sete tarefas restantes como concluídas. Na revisão posterior, a lista passou a identificar onde cada cenário foi exercitado. T005 verifica pelo HTTP pedidos recém-criados e o erro 404 em `tests/api.test.ts`. T006 verifica o pedido anterior e a integridade do SQLite após o reinício em `tests/dev.test.ts`.
 
 O ensaio inicial das duas sessões encontrou uma restrição de `bwrap` antes da leitura do projeto. Ambas recomeçaram em sessões novas com o mesmo perfil de execução permitido. O tempo de preparação ficou fora do cronômetro.
 
