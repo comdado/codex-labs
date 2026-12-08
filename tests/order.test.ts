@@ -26,6 +26,16 @@ test("limita o desconto ao subtotal e calcula frete após aplicar cupom", () => 
   assert.equal(order.totalCents, 1000)
 })
 
+test("concede frete grátis a partir de R$ 100,00 líquidos com TREINO30", () => {
+  const items = [{ productId: catalog[0].id, quantity: 1 }]
+  for (const [price, shipping] of [[12999, 1000], [13000, 0], [13001, 0]]) {
+    const order = calculateOrder({ items, couponCode: "TREINO30" }, [{ ...catalog[0], unitPriceCents: price }])
+    assert.equal(order.discountCents, 3000)
+    assert.equal(order.shippingCents, shipping)
+    assert.equal(order.totalCents, price - 3000 + shipping)
+  }
+})
+
 test("rejeita produto desconhecido", () => {
   assert.throws(
     () => calculateOrder({ items: [{ productId: "inexistente", quantity: 1 }] }, catalog),

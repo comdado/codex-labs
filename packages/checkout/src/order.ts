@@ -31,11 +31,11 @@ export function calculateOrder({ items, couponCode }: OrderInput, products: Prod
   const subtotalCents = pricedItems.reduce((subtotal, item) => subtotal + item.unitPriceCents * item.quantity, 0)
   const coupon = couponCode?.trim().toUpperCase() || null
 
-  if (coupon) {
-    throw new OrderError("COUPON_UNAVAILABLE", "Cupons indisponíveis no momento.")
+  if (coupon && coupon !== "TREINO30") {
+    throw new OrderError("COUPON_INVALID", "Cupom inválido.")
   }
 
-  const discountCents = 0
+  const discountCents = coupon ? Math.min(3000, subtotalCents) : 0
   const discountedSubtotal = subtotalCents - discountCents
   const shippingCents = discountedSubtotal >= 10000 ? 0 : 1000
 
