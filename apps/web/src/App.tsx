@@ -221,7 +221,8 @@ export function App() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="coupon">Cupom (opcional)</Label>
-                  <Input ref={couponInput} id="coupon" value={couponCode} maxLength={64} disabled={submitting}
+                  <Input ref={couponInput} id="coupon" className="border-muted-foreground"
+                    value={couponCode} maxLength={64} disabled={submitting}
                     autoCapitalize="characters" spellCheck={false}
                     aria-invalid={invalidCoupon}
                     aria-describedby={invalidCoupon ? "coupon-note order-problem" : "coupon-note"}

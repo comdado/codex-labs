@@ -23,3 +23,15 @@ A compra com TREINO30 recebeu HTTP 201. O navegador, o GET por ID e o SQLite con
 Com Node.js 24.22.3 e pnpm 11.25.0, `pnpm run setup`, `pnpm typecheck` e `pnpm build` passaram, e `pnpm test` aprovou os nove testes. O E2E usou `pnpm dev` em `http://127.0.0.1:19100`. A verificação do teto de desconto usou outra instância na porta 19103, com preço fictício de R$ 15,00 e banco próprio.
 
 Os arquivos da execução estão em `/tmp/codex-evidence-labs-LdmSqx/10`. Os snapshots `goal-*.json` registram as transições da meta. Os arquivos `baseline-anterior.body` e `final-anterior.body` guardam o pedido antes e depois do reinício. Os grupos `final-desktop-*`, `final-mobile-*`, `final-sem-cupom-*` e `limite-final-*` contêm capturas, DOM e registros correlacionados por ID. Os resultados das suítes estão em `*-final.log`.
+
+## Regressão reproduzível no navegador
+
+Execute `pnpm run setup` e `pnpm test:e2e` com Google Chrome instalado. Para usar um executável de Chromium, informe seu caminho em `CHROME_PATH`. A regressão abre o navegador em perfil temporário, usa a URL anunciada por `pnpm dev` e reinicia o serviço sobre o mesmo SQLite. Ela verifica a confirmação anterior, o erro do cupom desconhecido, a contagem de pedidos e a compra corrigida de R$ 100,00 no navegador, no HTTP e no banco.
+
+| Versão do produto | Saída de `pnpm test:e2e` com o mesmo teste |
+| --- | --- |
+| `db0a4dd` | Código 1. O checkout não oferecia campo de cupom. |
+| `a95bb28` | Código 1. O contorno do campo vazio atingia 1,53:1 contra o preenchimento. |
+| Versão corrigida | Código 0. Um teste de jornada aprovado. |
+
+Em desktop e mobile, o contorno do campo de cupom vazio passou de 1,63:1 para 6,65:1 contra o cartão e de 1,53:1 para 6,23:1 contra o preenchimento. O controle foi verificado sem foco. A revisão está registrada no subdiretório `revisao` das evidências, com os logs das três execuções, as medições e as capturas do campo, do erro e da confirmação.
