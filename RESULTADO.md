@@ -30,7 +30,7 @@ O pedido válido foi recuperado pelo próprio ID em ambas as execuções. Na ver
 
 ## Regressão pela URL do checkout
 
-`tests/dev.test.ts` inicia `pnpm dev` a partir de uma cópia temporária do checkout e usa a URL que o comando publica. O teste cria um pedido válido, verifica HTTP 400 e o corpo completo do erro do carrinho vazio e consulta o SQLite antes e depois da rejeição. Reinicia o checkout e recupera o pedido válido pelo mesmo ID.
+`tests/dev.test.ts` inicia `scripts/dev.mjs`, o script executado por `pnpm dev`, a partir de uma cópia temporária do checkout e usa a URL que o script publica. O teste cria um pedido válido, verifica HTTP 400 e o corpo completo do erro do carrinho vazio e consulta o SQLite antes e depois da rejeição. Reinicia o checkout e recupera o pedido válido pelo mesmo ID.
 
 Executei o mesmo arquivo de teste na base e no candidato. Na base, as asserções anteriores à comparação do corpo confirmaram HTTP 400 e contagem 1 → 1. A falha mostrou `code` e `message` no nível superior. No candidato, a comparação do envelope e a leitura após reinício passaram.
 
@@ -39,7 +39,7 @@ Executei o mesmo arquivo de teste na base e no candidato. Na base, as asserçõe
 | Base `9b68ba1` com somente o teste atualizado sobreposto | 1 | Falhou na comparação do corpo |
 | Candidato com o mesmo teste | 0 | Passou |
 
-O arquivo de teste teve SHA-256 `3932fc6a9e9cc0f6d98bfdfc0fd648a1a0f768f3a6cc1ef3742020e6031a7f52` nas duas execuções.
+O arquivo de teste teve SHA-256 `bfaac769a463e6d2426d6504c840f8bf14228f62bffa4bda02f5f74c39e10cfe` nas duas execuções.
 
 Para reproduzir a comparação, execute a partir da raiz do candidato com as dependências instaladas.
 

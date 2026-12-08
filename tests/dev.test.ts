@@ -11,14 +11,11 @@ import test from "node:test"
 const root = resolve(import.meta.dirname, "..")
 
 function start(directory: string) {
-  const windows = process.platform === "win32"
-  const child = spawn("pnpm", ["dev"], {
+  const child = spawn(process.execPath, ["scripts/dev.mjs"], {
     cwd: directory,
-    shell: windows,
-    detached: !windows,
     stdio: ["ignore", "pipe", "inherit"],
   })
-  const closed = once(child, "close")
+  const exited = once(child, "exit")
   const output = createInterface({ input: child.stdout })
   const ready = new Promise<string>((resolve) => {
     output.on("line", (line) => {
@@ -29,19 +26,11 @@ function start(directory: string) {
   return {
     url: Promise.race([
       ready,
-      closed.then(([code]) => { throw new Error(`Checkout encerrou antes de iniciar (${code}).`) }),
+      exited.then(([code]) => { throw new Error(`Checkout encerrou antes de iniciar (${code}).`) }),
     ]),
     async close() {
-      if (child.pid && child.exitCode === null && child.signalCode === null) {
-        if (windows) {
-          const stop = spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" })
-          const [code] = await once(stop, "close")
-          assert.equal(code, 0, "Não foi possível encerrar o checkout.")
-        } else {
-          process.kill(-child.pid, "SIGTERM")
-        }
-      }
-      await closed
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM")
+      await exited
       output.close()
     },
   }
