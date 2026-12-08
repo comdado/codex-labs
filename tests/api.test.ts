@@ -39,10 +39,14 @@ test("rejeita cupom inválido e carrinho vazio sem persistir pedidos", async (co
   const invalidCoupon = await api.order({ items: [{ productId: "kit-classico", quantity: 1 }], couponCode: "OUTRO" })
   const emptyCart = await api.order({ items: [] })
 
-  assert.equal(invalidCoupon.status, 400)
-  assert.equal(invalidCoupon.body.error.code, "COUPON_INVALID")
-  assert.equal(emptyCart.status, 400)
-  assert.equal(emptyCart.body.error.code, "ITEMS_REQUIRED")
+  assert.deepEqual(invalidCoupon, {
+    status: 400,
+    body: { error: { code: "COUPON_INVALID", message: "Cupom inválido." } },
+  })
+  assert.deepEqual(emptyCart, {
+    status: 400,
+    body: { error: { code: "ITEMS_REQUIRED", message: "Selecione ao menos um item." } },
+  })
 
   const database = new DatabaseSync(api.database, { readOnly: true })
   try {

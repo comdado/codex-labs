@@ -13,7 +13,7 @@ function sendJson(response: ServerResponse, status: number, body: unknown) {
 }
 
 function sendError(response: ServerResponse, status: number, code: string, message: string) {
-  sendJson(response, status, { code, message })
+  sendJson(response, status, { error: { code, message } })
 }
 
 async function readJson(request: IncomingMessage): Promise<unknown> {
