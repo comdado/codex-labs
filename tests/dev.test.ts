@@ -5,6 +5,7 @@ import { cp, mkdtemp, rm, symlink } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 import { createInterface } from "node:readline"
+import { DatabaseSync } from "node:sqlite"
 import test from "node:test"
 
 const root = resolve(import.meta.dirname, "..")
@@ -35,7 +36,16 @@ function start(directory: string) {
   }
 }
 
-test("publica checkout e API na mesma URL e preserva pedido após reinício", { timeout: 15_000 }, async (context) => {
+async function placeOrder(url: string, quantity: number) {
+  const response = await fetch(url + "/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items: [{ productId: "kit-completo", quantity }], couponCode: "TREINO30" }),
+  })
+  return { status: response.status, body: await response.json() }
+}
+
+test("valida quantidades pela URL do checkout e preserva pedido após reinício", { timeout: 15_000 }, async (context) => {
   const directory = await mkdtemp(join(tmpdir(), "codex-labs-dev-"))
   const services: ReturnType<typeof start>[] = []
   context.after(async () => {
@@ -59,14 +69,40 @@ test("publica checkout e API na mesma URL e preserva pedido após reinício", { 
   const health = await fetch(url + "/api/health")
   assert.equal(health.status, 200)
   assert.deepEqual(await health.json(), { status: "ok" })
-  const created = await fetch(url + "/api/orders", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: [{ productId: "kit-completo", quantity: 1 }], couponCode: "TREINO30" }),
-  })
-  assert.equal(created.status, 201)
-  const order = await created.json()
-  assert.equal(order.totalCents, 10000)
+
+  const database = new DatabaseSync(join(directory, ".data", "checkout.sqlite"), { readOnly: true })
+  let order
+  try {
+    const count = database.prepare("SELECT count(*) AS count FROM orders")
+    const invalidQuantities = [0, 0.5]
+    const results = []
+    for (const quantity of invalidQuantities) {
+      const before = count.get()?.count
+      const { status, body } = await placeOrder(url, quantity)
+      const after = count.get()?.count
+      results.push({ quantity, status, before, after, body })
+    }
+    assert.deepEqual(results.map(({ body, ...observed }) => observed), invalidQuantities.map((quantity) => ({
+      quantity, status: 400, before: 0, after: 0,
+    })))
+    for (const { body } of results) {
+      assert.deepEqual(body, {
+        error: { code: "QUANTITY_INVALID", message: "Informe uma quantidade inteira entre 1 e 99." },
+      })
+    }
+
+    const created = await placeOrder(url, 2)
+    assert.equal(created.status, 201)
+    order = created.body
+    assert.equal(order.items[0].quantity, 2)
+    assert.equal(order.totalCents, 21000)
+    assert.equal(count.get()?.count, 1)
+    const stored = database.prepare("SELECT id, json_extract(items_json, '$[0].quantity') AS quantity FROM orders").get()
+    assert.equal(stored?.id, order.id)
+    assert.equal(stored?.quantity, 2)
+  } finally {
+    database.close()
+  }
   await first.close()
   await assert.rejects(fetch(url + "/api/health"))
 
