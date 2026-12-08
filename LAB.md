@@ -4,11 +4,11 @@
 
 ## Problema
 
-O ticket fictício LAB-104 relata uma dúvida sobre um pedido. É necessário explicar o relato com evidências consistentes entre o suporte, a API, o banco e o evento de criação do pedido. A atividade também precisa demonstrar o limite de escrita do sandbox de leitura.
+A loja tem um atendimento simulado. O chamado fictício `LAB-104` pergunta por que houve cobrança de frete no pedido do Kit Completo com o cupom `TREINO30`. Consulte o chamado e explique a cobrança com evidências da API, do banco e do evento de criação do pedido. Demonstre também o limite de escrita do sandbox de leitura.
 
 ## Técnica a utilizar
 
-Investigação com ferramentas MCP, correlação de dados por ID e verificação de permissões do sandbox. O relato do suporte deve ser confrontado com as fontes que registram o pedido.
+Use o servidor local `codex_labs_support`, incluído na branch, para consultar chamados fictícios. O MCP (Model Context Protocol) permite que o Codex use as ferramentas de consulta desse servidor. Cruze as fontes pelo ID do pedido e verifique as permissões do sandbox.
 
 ## Resultado esperado
 

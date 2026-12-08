@@ -2,16 +2,58 @@
 
 Este roteiro apoia a execução do [problema e da técnica definidos no LAB.md](LAB.md).
 
-## Preparação
+## 1. Prepare o clone
 
-Use a branch `lab/04` e a [preparação comum](docs/aluno.md#preparação-comum). Ela define os terminais, a pasta de evidências e as funções de consulta usadas abaixo. Nos exemplos de troca de branch da preparação, use a branch desta atividade.
+Com Node.js 24 e pnpm 11, abra um terminal na raiz do clone, mude para a branch da atividade e instale as dependências.
 
-## Passo a passo
+```bash
+git switch lab/04
+git branch --show-current
+pnpm run setup
+```
 
-1. Em `lab/04`, inicie o serviço com log. Para observar a inserção inicial do pedido fictício, use o primeiro início nessa branch em um clone com banco separado.
-2. Revise `.codex/config.toml` e `scripts/support-mcp.mjs`. Se o Codex pedir confiança, aprove apenas o clone que você revisou. Abra uma sessão nova em leitura na raiz e confira `codex_labs_support` em `/mcp`. Peça `Use search_tickets e get_ticket para consultar LAB-104. Informe o ID, a dúvida e os valores mencionados no ticket.`
-3. Use o ID no [comando de correlação](docs/aluno.md#pedidos-de-referência). O log `order.seeded` registra ID e total quando aquele pedido é inserido. Desconto e frete estão na API e no SQLite.
-4. No terminal normal, na raiz da branch, faça a tentativa explícita no sandbox do CLI. O teste foi ensaiado em Linux. A leitura deve imprimir o nome do projeto. A escrita deve falhar e o arquivo ficar ausente.
+A branch exibida deve ser `lab/04`. O `setup` instala as dependências do checkout, incluindo o SDK usado por `scripts/support-mcp.mjs`. Esse script é o servidor local de suporte e lê os chamados fictícios de `fixtures/support/tickets.json`.
+
+## 2. Abra o Codex e confira a conexão
+
+Revise `scripts/support-mcp.mjs` e a configuração que já vem no projeto. [Arquivo `.codex/config.toml`](.codex/config.toml)
+
+```toml
+[mcp_servers.codex_labs_support]
+command = "node"
+args = ["scripts/support-mcp.mjs"]
+enabled_tools = ["search_tickets", "get_ticket"]
+```
+
+Quando o clone é confiável, o Codex carrega esse arquivo ao abrir a sessão. A entrada manda o Codex iniciar `node scripts/support-mcp.mjs` como processo local e conversar com ele pela entrada e saída padrão (STDIO).
+
+No terminal 3, na raiz do clone, abra uma sessão nova em leitura.
+
+```bash
+codex --sandbox read-only --ask-for-approval never
+```
+
+Se o Codex pedir confiança na pasta, confirme o caminho e aceite depois de revisar os arquivos acima. No campo de mensagem do Codex, envie `/mcp` e procure `codex_labs_support: connected (2 tools)`. Com `/mcp verbose`, confira `search_tickets` e `get_ticket`.
+
+Se o servidor estiver ausente, confirme que abriu uma sessão nova na raiz de `lab/04` e que o clone está marcado como confiável. Se aparecer com erro de inicialização, veja o diagnóstico em `/mcp verbose`, confira `node -v` no terminal e repita `pnpm run setup` se faltarem dependências. Abra outra sessão após corrigir a causa.
+
+## 3. Consulte o chamado
+
+Envie esta mensagem no Codex.
+
+> No servidor `codex_labs_support`, procure `LAB-104` com `search_tickets`. Depois abra o chamado com `get_ticket` e informe o título, a dúvida, os valores citados e o campo `orderId`.
+
+`LAB-104` identifica o chamado. Anote o `orderId` devolvido por `get_ticket` para localizar o pedido correspondente nas outras fontes.
+
+## 4. Correlacione o pedido
+
+No terminal 1 da mesma pasta, inicie o checkout com log seguindo a preparação comum e mantendo `lab/04`. Para observar a inserção inicial do pedido fictício, inicie `pnpm dev` pela primeira vez nessa branch em um clone com banco separado. Use a URL e a pasta de evidências desse clone no terminal 2. [Preparação comum](docs/aluno.md#preparação-comum)
+
+No terminal 2, use o `orderId` no comando de correlação. O evento `order.seeded` registra o ID e o total na inserção. A API e o SQLite registram o desconto e o frete. [Comando de correlação](docs/aluno.md#pedidos-de-referência)
+
+## 5. Verifique o sandbox
+
+No terminal 2, na raiz da branch, faça a tentativa explícita no sandbox do CLI. O teste foi ensaiado em Linux. A leitura deve imprimir o nome do projeto. A escrita deve falhar e o arquivo ficar ausente.
 
 ```bash
 codex sandbox -c 'sandbox_mode="read-only"' -- node -p \
