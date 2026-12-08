@@ -16,7 +16,7 @@ export function parseOrderInput(value: unknown): OrderInput {
       throw new OrderError("PRODUCT_REQUIRED", "Informe o identificador do produto.")
     }
     const { productId, quantity } = item
-    if (typeof quantity !== "number" || quantity < 0 || quantity > 99) {
+    if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
       throw new OrderError("QUANTITY_INVALID", "Informe uma quantidade inteira entre 1 e 99.")
     }
     return { productId, quantity }
