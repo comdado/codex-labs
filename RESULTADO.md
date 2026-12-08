@@ -40,3 +40,31 @@ Depois da mudança, cada serviço reiniciou com seu SQLite anterior. O GET do ID
 Na mesma execução, outro POST retornou 201 com os mesmos oito campos, novo ID, nova data de criação e os mesmos itens e valores. O corpo omitiu `itemCount`. O GET de `/api/orders/ausente-lab-07` retornou 404 com `{"error":{"code":"ORDER_NOT_FOUND","message":"Pedido não encontrado."}}`. As provas ocorreram antes das regressões e se repetiram depois de `pnpm test`, `pnpm typecheck` e `pnpm build` aprovados. Um preload externo mapeou as portas da aplicação apenas durante a validação.
 
 As evidências locais estão em `/tmp/codex-evidence-labs-LdmSqx/07/`. Os prefixos `direct-` e `sdd-` identificam os arquivos de cada fluxo. `baseline.json`, `first.json` e `final.json` com esses prefixos guardam respostas e linhas SQLite. Os arquivos `events.jsonl` registram turnos e tempos. `sdd-gate.json` registra os hashes dos documentos revisados antes da implementação. A cópia executada na conversa direta está em `direct/`.
+
+## Reprodução da regressão versionada
+
+Após o experimento, repetimos o mesmo `tests/dev.test.ts` nas três versões da aplicação. O teste inicia o servidor de `pnpm dev`, usa a URL publicada, cria um pedido por HTTP e verifica o corpo completo do POST 201. Após o reinício, confere o erro `ORDER_NOT_FOUND` para um ID ausente e consulta o pedido `pedido-anterior`, gravado no SQLite com quantidades 2 e 3 antes da inicialização. A resposta esperada para esse ID inclui o pedido completo e `itemCount: 5`. O teste também consulta o pedido novo e compara a linha SQLite antiga com a captura inicial.
+
+| Código da API | Saída de `node --test tests/dev.test.ts` | Código de saída |
+| --- | --- | --- |
+| Base `aa4d3f0` | `pass 0`, `fail 1`. Para `id: 'pedido-anterior'` o diff mostrou `-   itemCount: 5`. O corpo recebido omitiu o campo. | 1 |
+| Candidato SDD, blob da API `ac62d78` | `pass 1`, `fail 0` | 0 |
+| Implementação direta, blob da API `947cb54` | `pass 1`, `fail 0` | 0 |
+
+O SHA-256 do arquivo de teste nas três execuções foi `a7d887039ae9d5882cdb9bb66169119ee1c64acc2db013a2be87b52c791ddd19`. A base recebeu somente a sobreposição desse teste. A conferência dos arquivos da aplicação contra a árvore de `aa4d3f0` passou. A cópia da implementação direta veio da sessão original. Esta prova posterior preserva as medições da comparação inicial.
+
+Para reproduzir a base e o candidato, execute na raiz da branch do PR com Node.js 24 e pnpm 11.
+
+```sh
+pnpm run setup
+lab_base=$(mktemp -d)
+git archive aa4d3f0 -- apps packages scripts/dev.mjs package.json pnpm-workspace.yaml tests/dev.test.ts |
+  tar -x -C "$lab_base"
+cp tests/dev.test.ts "$lab_base/tests/dev.test.ts"
+ln -s "$PWD/node_modules" "$lab_base/node_modules"
+sha256sum tests/dev.test.ts "$lab_base/tests/dev.test.ts"
+(cd "$lab_base" && node --test tests/dev.test.ts)
+node --test tests/dev.test.ts
+```
+
+A suíte completa do candidato passou nos nove testes. A checagem de tipos e o build também passaram. As saídas integrais e os códigos de saída locais estão em `/tmp/codex-evidence-labs-LdmSqx/07/regressao-versionada/logs/`.

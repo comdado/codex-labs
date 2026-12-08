@@ -97,20 +97,33 @@ test("publica checkout e API na mesma URL e preserva pedido após reinício", { 
   })
   assert.equal(created.status, 201)
   const order = await created.json()
-  assert.equal(order.totalCents, 10000)
-  assert.equal(Object.hasOwn(order, "itemCount"), false)
+  assert.deepEqual(order, {
+    id: order.id,
+    createdAt: order.createdAt,
+    items: [{ productId: "kit-completo", quantity: 1, name: "Kit Completo", unitPriceCents: 12000 }],
+    couponCode: "TREINO30",
+    subtotalCents: 12000,
+    discountCents: 3000,
+    shippingCents: 1000,
+    totalCents: 10000,
+  })
   await first.close()
   await assert.rejects(fetch(url + "/api/health"))
 
   const restarted = start(directory)
   services.push(restarted)
-  const loaded = await fetch((await restarted.url) + "/api/orders/" + order.id)
-  assert.equal(loaded.status, 200)
-  assert.deepEqual(await loaded.json(), { ...order, itemCount: 1 })
+  const restartedUrl = await restarted.url
+  const missing = await fetch(restartedUrl + "/api/orders/pedido-ausente")
+  assert.equal(missing.status, 404)
+  assert.deepEqual(await missing.json(), { error: { code: "ORDER_NOT_FOUND", message: "Pedido não encontrado." } })
 
-  const legacy = await fetch((await restarted.url) + "/api/orders/" + legacyOrder.id)
+  const legacy = await fetch(restartedUrl + "/api/orders/" + legacyOrder.id)
   assert.equal(legacy.status, 200)
   assert.deepEqual(await legacy.json(), { ...legacyOrder, itemCount: 5 })
+
+  const loaded = await fetch(restartedUrl + "/api/orders/" + order.id)
+  assert.equal(loaded.status, 200)
+  assert.deepEqual(await loaded.json(), { ...order, itemCount: 1 })
   const reopenedDatabase = new DatabaseSync(databasePath, { readOnly: true })
   try {
     assert.deepEqual(reopenedDatabase.prepare("SELECT * FROM orders WHERE id = ?").get(legacyOrder.id), originalRow)
