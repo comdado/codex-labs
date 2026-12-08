@@ -61,6 +61,10 @@ export function createApi({ databasePath, log = () => {}, seedOrder }: Options) 
         sendJson(response, 200, { products: catalog })
         return
       }
+      if (method === "GET" && path === "/api/orders") {
+        sendJson(response, 200, { orders: store.listRecent() })
+        return
+      }
       if (method === "POST" && path === "/api/orders") {
         const data = calculateOrder(parseOrderInput(await readJson(request)), catalog)
         const order = { id: randomUUID(), createdAt: new Date().toISOString(), ...data }

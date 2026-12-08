@@ -1,6 +1,12 @@
 import { DatabaseSync } from "node:sqlite"
 import { type Order } from "../../../packages/checkout/src/order.ts"
 
+type OrderRow = Omit<Order, "items"> & { itemsJson: string }
+
+function deserializeOrder({ itemsJson, ...order }: OrderRow): Order {
+  return { ...order, items: JSON.parse(itemsJson) }
+}
+
 export function openStore(databasePath: string) {
   const database = new DatabaseSync(databasePath, { timeout: 5000 })
   database.exec(`
@@ -22,10 +28,16 @@ export function openStore(databasePath: string) {
       id, created_at, subtotal_cents, discount_cents, shipping_cents, total_cents, coupon_code, items_json
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `)
-  const select = database.prepare(`
+  const selectOrders = `
     SELECT id, created_at as createdAt, subtotal_cents as subtotalCents, discount_cents as discountCents,
       shipping_cents as shippingCents, total_cents as totalCents, coupon_code as couponCode, items_json as itemsJson
-    FROM orders WHERE id = ?
+    FROM orders
+  `
+  const selectById = database.prepare(`${selectOrders} WHERE id = ?`)
+  const selectRecent = database.prepare(`
+    ${selectOrders}
+    ORDER BY created_at DESC, rowid DESC
+    LIMIT 5
   `)
 
   return {
@@ -42,10 +54,11 @@ export function openStore(databasePath: string) {
       )
     },
     find(id: string): Order | undefined {
-      const row = select.get(id) as (Omit<Order, "items"> & { itemsJson: string }) | undefined
-      if (!row) return undefined
-      const { itemsJson, ...order } = row
-      return { ...order, items: JSON.parse(itemsJson) }
+      const row = selectById.get(id) as OrderRow | undefined
+      return row && deserializeOrder(row)
+    },
+    listRecent(): Order[] {
+      return (selectRecent.all() as OrderRow[]).map(deserializeOrder)
     },
     close: () => database.close(),
   }

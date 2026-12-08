@@ -23,14 +23,20 @@ export function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "failed">("loading")
   const [catalogAttempt, setCatalogAttempt] = useState(0)
+  const [catalogSearch, setCatalogSearch] = useState("")
   const [quantities, setQuantities] = useState<Record<string, number>>({})
   const [coupon, setCoupon] = useState("")
   const [problem, setProblem] = useState<RequestProblem | null>(null)
   const [order, setOrder] = useState<Order | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const firstAddButton = useRef<HTMLButtonElement>(null)
+  const catalogSearchInput = useRef<HTMLInputElement>(null)
   const confirmationHeading = useRef<HTMLHeadingElement>(null)
   const couponInput = useRef<HTMLInputElement>(null)
+  const searchTerm = catalogSearch.trim().toLocaleLowerCase("pt-BR")
+  const visibleProducts = searchTerm
+    ? products.filter(({ name }) => name.toLocaleLowerCase("pt-BR").includes(searchTerm))
+    : products
   const items = products.flatMap((product) => {
     const quantity = quantities[product.id] || 0
     return quantity > 0 ? [{ ...product, quantity }] : []
@@ -68,7 +74,8 @@ export function App() {
 
   function startNewOrder() {
     setOrder(null)
-    firstAddButton.current?.focus()
+    const focusTarget = firstAddButton.current ?? catalogSearchInput.current
+    focusTarget?.focus()
   }
 
   function changeQuantity(id: string, value: number) {
@@ -143,8 +150,32 @@ export function App() {
               </Card>
             )}
             {catalogStatus === "ready" && (
+              <>
+                <div className="mb-3 space-y-2">
+                  <Label htmlFor="catalog-search">Buscar por nome</Label>
+                  <div className="flex gap-2">
+                    <Input id="catalog-search" type="search" ref={catalogSearchInput}
+                      value={catalogSearch} onChange={(event) => setCatalogSearch(event.target.value)} />
+                    {catalogSearch && (
+                      <Button variant="outline" onClick={() => {
+                        setCatalogSearch("")
+                        catalogSearchInput.current?.focus()
+                      }}>Limpar busca</Button>
+                    )}
+                  </div>
+                </div>
+                <div role="status">
+                  {visibleProducts.length === 0 && (
+                    <Card className="p-4">
+                      <p className="text-sm text-muted-foreground">Nenhum produto encontrado.</p>
+                    </Card>
+                  )}
+                </div>
+              </>
+            )}
+            {catalogStatus === "ready" && visibleProducts.length > 0 && (
               <div className="grid gap-3">
-                {products.map((product, index) => {
+                {visibleProducts.map((product, index) => {
                   const quantity = quantities[product.id] || 0
                   const ProductIcon = productIcons[product.id as keyof typeof productIcons] ?? Package
                   return (
