@@ -3,6 +3,48 @@ import { DatabaseSync } from "node:sqlite"
 import test from "node:test"
 import { startApi } from "./helpers/api.ts"
 
+test("lista pedidos completos por data e desempata pela inserção mais recente", async (context) => {
+  const api = await startApi(context)
+  assert.deepEqual(await api.get("/api/orders"), { status: 200, body: { orders: [] } })
+
+  const dates = [3, 1, 5, 4, 4, 2, 0].map((day) => `2026-01-0${day + 1}T00:00:00.000Z`)
+  const orders = []
+  const database = new DatabaseSync(api.database)
+  try {
+    const updateDate = database.prepare("UPDATE orders SET created_at = ? WHERE id = ?")
+    for (const [index, createdAt] of dates.entries()) {
+      const quantity = index + 1
+      const { status, body } = await api.order({ items: [{ productId: "kit-essencial", quantity }] })
+      assert.equal(status, 201)
+      assert.match(body.id, /^[0-9a-f-]{36}$/)
+      assert.ok(!Number.isNaN(Date.parse(body.createdAt)))
+      const subtotalCents = 9999 * quantity
+      const shippingCents = quantity === 1 ? 1000 : 0
+      assert.deepEqual(body, {
+        id: body.id, createdAt: body.createdAt,
+        items: [{ productId: "kit-essencial", quantity, name: "Kit Essencial", unitPriceCents: 9999 }],
+        couponCode: null, subtotalCents, discountCents: 0, shippingCents,
+        totalCents: subtotalCents + shippingCents,
+      })
+      assert.deepEqual(await api.get(`/api/orders/${body.id}`), { status: 200, body })
+      updateDate.run(createdAt, body.id)
+      orders.push({ ...body, createdAt })
+      if (index === 0) {
+        assert.deepEqual(await api.get("/api/orders"), { status: 200, body: { orders: [orders[0]] } })
+      }
+    }
+  } finally {
+    database.close()
+  }
+
+  const expected = [orders[2], orders[4], orders[3], orders[0], orders[5]]
+  assert.deepEqual(await api.get("/api/orders"), { status: 200, body: { orders: expected } })
+  assert.deepEqual(await api.get(`/api/orders/${orders[1].id}`), { status: 200, body: orders[1] })
+  assert.deepEqual(await api.get("/api/orders/ausente"), {
+    status: 404, body: { error: { code: "ORDER_NOT_FOUND", message: "Pedido não encontrado." } },
+  })
+})
+
 test("registra pedidos concorrentes, recupera por ID e mantém os valores no SQLite", async (context) => {
   const api = await startApi(context)
   const payload = { items: [{ productId: "kit-completo", quantity: 1 }], couponCode: "TREINO30" }

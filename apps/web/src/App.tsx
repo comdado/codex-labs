@@ -25,12 +25,17 @@ export function App() {
   const [catalogAttempt, setCatalogAttempt] = useState(0)
   const [quantities, setQuantities] = useState<Record<string, number>>({})
   const [coupon, setCoupon] = useState("")
+  const [search, setSearch] = useState("")
   const [problem, setProblem] = useState<RequestProblem | null>(null)
   const [order, setOrder] = useState<Order | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const firstAddButton = useRef<HTMLButtonElement>(null)
   const confirmationHeading = useRef<HTMLHeadingElement>(null)
   const couponInput = useRef<HTMLInputElement>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const filteredProducts = products.filter((product) =>
+    product.name.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR")),
+  )
   const items = products.flatMap((product) => {
     const quantity = quantities[product.id] || 0
     return quantity > 0 ? [{ ...product, quantity }] : []
@@ -68,7 +73,8 @@ export function App() {
 
   function startNewOrder() {
     setOrder(null)
-    firstAddButton.current?.focus()
+    if (filteredProducts.length > 0) firstAddButton.current?.focus()
+    else searchInput.current?.focus()
   }
 
   function changeQuantity(id: string, value: number) {
@@ -144,7 +150,22 @@ export function App() {
             )}
             {catalogStatus === "ready" && (
               <div className="grid gap-3">
-                {products.map((product, index) => {
+                <div className="space-y-2">
+                  <Label htmlFor="catalog-search">Buscar produto</Label>
+                  <div className="flex gap-2">
+                    <Input id="catalog-search" ref={searchInput} type="search" value={search} placeholder="Digite o nome do produto"
+                      className="border-ring focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      onChange={(event) => setSearch(event.target.value)} />
+                    {search && <Button variant="outline" className="border-ring" onClick={() => {
+                      setSearch("")
+                      searchInput.current?.focus()
+                    }}>Limpar</Button>}
+                  </div>
+                </div>
+                <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
+                  {filteredProducts.length === 0 ? "Nenhum produto encontrado." : `${filteredProducts.length} ${filteredProducts.length === 1 ? "produto encontrado" : "produtos encontrados"}.`}
+                </p>
+                {filteredProducts.map((product, index) => {
                   const quantity = quantities[product.id] || 0
                   const ProductIcon = productIcons[product.id as keyof typeof productIcons] ?? Package
                   return (
