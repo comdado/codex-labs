@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowRight, BookOpen, Check, ClipboardList, Minus, NotebookPen, Package, Plus, ShoppingBag } from "lucide-react"
 import type { Order } from "../../../packages/checkout/src/order.ts"
 import type { Product } from "../../../packages/checkout/src/catalog.ts"
+import { INVALID_ORDER_QUANTITY_MESSAGE, isOrderQuantity, MAX_ORDER_QUANTITY } from "../../../packages/checkout/src/quantity.ts"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -32,8 +33,8 @@ export function App() {
   const confirmationHeading = useRef<HTMLHeadingElement>(null)
   const couponInput = useRef<HTMLInputElement>(null)
   const items = products.flatMap((product) => {
-    const quantity = quantities[product.id] || 0
-    return quantity > 0 ? [{ ...product, quantity }] : []
+    const quantity = quantities[product.id] ?? 0
+    return quantity === 0 ? [] : [{ ...product, quantity }]
   })
   const units = items.reduce((count, item) => count + item.quantity, 0)
   const subtotal = items.reduce((total, item) => total + item.quantity * item.unitPriceCents, 0)
@@ -72,7 +73,8 @@ export function App() {
   }
 
   function changeQuantity(id: string, value: number) {
-    setQuantities((current) => ({ ...current, [id]: Math.min(99, Math.max(0, value)) }))
+    if (value !== 0 && !isOrderQuantity(value)) return
+    setQuantities((current) => ({ ...current, [id]: value }))
     setProblem(null)
     setOrder(null)
   }
@@ -80,6 +82,10 @@ export function App() {
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (submitting || items.length === 0) return
+    if (items.some(({ quantity }) => !isOrderQuantity(quantity))) {
+      setProblem({ message: INVALID_ORDER_QUANTITY_MESSAGE })
+      return
+    }
     setSubmitting(true)
     setProblem(null)
 
@@ -145,7 +151,7 @@ export function App() {
             {catalogStatus === "ready" && (
               <div className="grid gap-3">
                 {products.map((product, index) => {
-                  const quantity = quantities[product.id] || 0
+                  const quantity = quantities[product.id] ?? 0
                   const ProductIcon = productIcons[product.id as keyof typeof productIcons] ?? Package
                   return (
                     <Card key={product.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 p-3.5 sm:p-4" aria-label={product.name}>
@@ -168,7 +174,7 @@ export function App() {
                           <output aria-label={`Unidades de ${product.name}`} className="min-w-5 text-center text-sm tabular-nums">
                             {quantity}
                           </output>
-                          <Button ref={index === 0 ? firstAddButton : undefined} variant="outline" size="icon" disabled={quantity >= 99 || submitting}
+                          <Button ref={index === 0 ? firstAddButton : undefined} variant="outline" size="icon" disabled={quantity >= MAX_ORDER_QUANTITY || submitting}
                             aria-label={`Adicionar uma unidade de ${product.name}`} onClick={() => changeQuantity(product.id, quantity + 1)}>
                             <Plus size={15} aria-hidden="true" />
                           </Button>

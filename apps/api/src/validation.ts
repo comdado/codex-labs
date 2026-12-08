@@ -1,4 +1,5 @@
 import { OrderError, type OrderInput } from "../../../packages/checkout/src/order.ts"
+import { INVALID_ORDER_QUANTITY_MESSAGE, isOrderQuantity } from "../../../packages/checkout/src/quantity.ts"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -16,8 +17,8 @@ export function parseOrderInput(value: unknown): OrderInput {
       throw new OrderError("PRODUCT_REQUIRED", "Informe o identificador do produto.")
     }
     const { productId, quantity } = item
-    if (typeof quantity !== "number" || quantity < 0 || quantity > 99) {
-      throw new OrderError("QUANTITY_INVALID", "Informe uma quantidade inteira entre 1 e 99.")
+    if (!isOrderQuantity(quantity)) {
+      throw new OrderError("QUANTITY_INVALID", INVALID_ORDER_QUANTITY_MESSAGE)
     }
     return { productId, quantity }
   })
