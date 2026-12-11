@@ -49,7 +49,7 @@ Se o agente tiver `listen EPERM`, forneça a prova antes e depois pelo terminal 
 
 Atribua um ponto por campo com o mesmo sentido. Os três prompts longos devem ter o mesmo tamanho em bytes. Registre o empate quando as quatro consultas acertarem. Uma divergência permite apontar o campo e formular uma repetição controlada.
 
-**Depois da demo · 3 min extras.** Mostre `model_auto_compact_token_limit = 256000` como limiar escolhido no exemplo do slide. Mostre como usar `CHECKPOINT.md` para retomar o 10, com pedido já registrado, provas e próximo passo. Os três passos estão no slide 11 e a configuração, no apêndice. [Slide 40](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_contexto_compactacao) · [Configuração do Codex](https://learn.chatgpt.com/docs/config-file/config-reference)
+**Depois da demo · 3 min extras.** Mostre `model_auto_compact_token_limit = 256000` como limiar escolhido no exemplo do slide. Mostre como usar `CHECKPOINT.md` para retomar o 10, com pedido já registrado, provas e próximo passo. Os três passos e a configuração estão no slide 40, no apêndice. [Slide 40](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_contexto_compactacao) · [Configuração do Codex](https://learn.chatgpt.com/docs/config-file/config-reference)
 
 ## 04. MCP e sandbox · 25 min
 
