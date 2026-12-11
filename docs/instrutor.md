@@ -8,7 +8,7 @@ Em cada atividade, confira a branch, o problema e a técnica em `LAB.md`, o cód
 
 ## 01. Prompt com critério de aceite · 25 min
 
-**Apresentação** · Turno isolado e critério verificável, slides 2–3.
+**Apresentação** · Camadas do trabalho, pedido com critério de aceite e higiene do pedido, slides 3–6.
 
 Em `lab/01`, a comparação de `discountedSubtotal` em `packages/checkout/src/order.ts` usa `> 10000`. O Kit Clássico retorna `shippingCents: 1000` e `totalCents: 11000`. A correção é `>= 10000` sobre o subtotal líquido.
 
@@ -22,11 +22,11 @@ Compare um ID no navegador, no GET e na linha do SQLite. Para conferir preserva�
 
 ### Intervalo do 01 para o 02
 
-Mostre a instalação opcional de RTK e Ponytail uma vez no perfil de aula. Revise o alcance da configuração e os hooks com a turma. Seguir a trilha exige apenas as ferramentas do checklist. [Comandos do aluno](aluno.md#entre-os-laboratórios-01-e-02-rtk-e-ponytail) · [Slide 8](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_contexto_instalacao)
+Mostre a instalação opcional de RTK e Ponytail uma vez no perfil de aula. Revise o alcance da configuração e os hooks com a turma. Seguir a trilha exige apenas as ferramentas do checklist. [Comandos do aluno](aluno.md#entre-os-laboratórios-01-e-02-rtk-e-ponytail) · [Slide 39](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_contexto_instalacao)
 
 ## 02. Instruções por diretório · 25 min
 
-**Apresentação** · Hierarquia de ingestão e regras do projeto, slides 4 e 9.
+**Apresentação** · Hierarquia de ingestão e regras do projeto, slides 7–8.
 
 Na raiz, `AGENTS.md` dá os comandos gerais e o escopo dos dados fictícios. Em `apps/api`, `AGENTS.md` especifica `{error:{code,message}}` e a prova direta por HTTP. Compare sessões iniciadas separadamente nos dois diretórios do mesmo clone.
 
@@ -36,9 +36,9 @@ Se o agente tiver `listen EPERM`, forneça a prova antes e depois pelo terminal 
 
 ## 03. Demonstração de contexto · 15 min
 
-**Apresentação** · Contexto longo e posição, slide 5.
+**Apresentação** · Contexto longo, posição e custo do turno, slides 9–10 e 12.
 
-**Antes da demo · 2 min extras.** Para RTK, compare o volume de saída bruta e filtrada do mesmo comando. Para Ponytail, compare os tokens de saída de sessões com a mesma tarefa e o mesmo aceite. Apresente os números publicados no contexto de seus benchmarks e separe o exemplo ilustrativo de uso conjunto. [Slide 6](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_contexto_ferramentas)
+**Antes da demo · 2 min extras.** Para RTK, compare o volume de saída bruta e filtrada do mesmo comando. Para Ponytail, compare os tokens de saída de sessões com a mesma tarefa e o mesmo aceite. Apresente os números publicados no contexto de seus benchmarks e separe o exemplo ilustrativo de uso conjunto. [Slide 11](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_contexto_ferramentas)
 
 | Campo | Resposta |
 | --- | --- |
@@ -49,11 +49,11 @@ Se o agente tiver `listen EPERM`, forneça a prova antes e depois pelo terminal 
 
 Atribua um ponto por campo com o mesmo sentido. Os três prompts longos devem ter o mesmo tamanho em bytes. Registre o empate quando as quatro consultas acertarem. Uma divergência permite apontar o campo e formular uma repetição controlada.
 
-**Depois da demo · 3 min extras.** Mostre `model_auto_compact_token_limit = 256000` como limiar escolhido no exemplo do slide. Mostre como usar `CHECKPOINT.md` para retomar o 10, com pedido já registrado, provas e próximo passo. [Slide 7](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_contexto_compactacao) · [Configuração do Codex](https://learn.chatgpt.com/docs/config-file/config-reference)
+**Depois da demo · 3 min extras.** Mostre `model_auto_compact_token_limit = 256000` como limiar escolhido no exemplo do slide. Mostre como usar `CHECKPOINT.md` para retomar o 10, com pedido já registrado, provas e próximo passo. Os três passos estão no slide 11 e a configuração, no apêndice. [Slide 40](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_contexto_compactacao) · [Configuração do Codex](https://learn.chatgpt.com/docs/config-file/config-reference)
 
 ## 04. MCP e sandbox · 25 min
 
-**Apresentação** · Integração, filesystem e sandbox, slide 10.
+**Apresentação** · Integração, filesystem, sandbox e segredos, slides 13–15.
 
 A configuração da branch carrega `scripts/support-mcp.mjs` por STDIO. Em um clone revisado, inicie o Codex na raiz, abra `/mcp` e confira `search_tickets` e `get_ticket`. `LAB-104` aponta para `00000000-0000-4000-8000-000000000104`.
 
@@ -61,7 +61,7 @@ API e SQLite devem indicar `12000/3000/1000/10000` em subtotal, desconto, frete 
 
 ## 05. Validação de quantidade e hook · 30 min
 
-**Apresentação** · Regras no código, testes e hooks, slide 11.
+**Apresentação** · Regras no código, testes e hooks, slides 16–18.
 
 `lab/05` enfraquece a fronteira HTTP. Com o Kit Clássico, `0` cria pedido de `1000` e `0.5` cria pedido de `6000`. O guard em `apps/api/src/validation.ts` deve rejeitar quando alguma condição for verdadeira.
 
@@ -73,7 +73,7 @@ Após a correção e o reinício, a resposta é `400 QUANTITY_INVALID` com conta
 
 ## 06. Loop com regra de parada · 30 min
 
-**Apresentação** · Goal, Action, Check e Adjust e limites de repetição, slides 12–13.
+**Apresentação** · Goal, Action, Check e Adjust e limites de repetição, slides 19–21.
 
 Catálogo abre, enquanto `GET /api/health` e `POST /api/orders` devolvem `503 CHECKOUT_UNAVAILABLE`. O bloco de sondagem encerra com saída `1` após as duas respostas. Se houver falha de transporte, o bloco registra o código de saída do `curl`. O diagnóstico distingue esse caso do 503.
 
@@ -81,7 +81,7 @@ Após a parada e a autorização, restaure `checkoutAvailable = true` em `apps/a
 
 ## 07. A mesma funcionalidade, dois fluxos · 60 min
 
-**Apresentação** · Especificação dirigida por critérios de aceite e comparação com conversa direta, slides 17–18. [A mesma funcionalidade, dois fluxos](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_sdd_fluxo)
+**Apresentação** · Especificação dirigida por critérios de aceite e comparação com conversa direta, slides 22–23. [A mesma funcionalidade, dois fluxos](https://docs.google.com/presentation/d/1nf5k-P-q9xaWqAPpITQBeQmw8VfdQ2t8TVl_fT9kwkY/edit#slide=id.codex_sdd_fluxo)
 
 Use dois clones de `lab/07` e mantenha modelo, esforço, briefing e ferramentas auxiliares iguais. O planejamento prévio e o GitHub Spec Kit são a diferença intencional do fluxo SDD. Antes de editar, faça em ambos o POST com duas unidades de Kit Clássico e três de Kit Plus. Guarde o GET da compra e de um ID inexistente. Cada clone produz seu próprio ID. A evidência compara o mesmo pedido antes e depois dentro de cada clone.
 
@@ -133,7 +133,7 @@ Verifique se a conversa direta partiu do mesmo enunciado e se o fluxo SDD reviso
 
 ## 08. Manager e duas entregas em paralelo · 35 min
 
-**Apresentação** · Grafo, pragmatismo e coordenação de subagentes, slides 15–16 e 19.
+**Apresentação** · Grafo, pragmatismo, coordenação de subagentes e paralelismo humano, slides 24–28.
 
 Um responsável trabalha na Web, outro na API. Combine as fronteiras antes de editar. O manager recebe de cada dono os arquivos, o resultado esperado e a evidência. Integre e valide a compra completa antes de pedir revisão independente.
 
@@ -148,7 +148,7 @@ Se usarem clones diferentes, cada dono pode salvar seus arquivos em commit local
 
 ## 09. Skill de validação · 30 min
 
-**Apresentação** · Fluxos repetitivos em skills, slides 9 e 20.
+**Apresentação** · Fluxos repetitivos em skills, slides 29–31.
 
 Confira a skill de projeto em `.agents/skills/checkout-proof/SKILL.md`. Use o coletor no terminal normal para cada pasta de evidências. Ele faz as requisições locais e grava `checkout-proof.json` e `testes.log`. Nas sessões novas, a skill confere os arquivos coletados. Se o serviço estiver fora do ar, consulte o erro e os resultados parciais. Use outra pasta para repetir.
 
@@ -156,7 +156,7 @@ Cada relatório deve reunir teste aprovado, health, dois POSTs 201 e os respecti
 
 ## 10. Goal com pausa e retomada · 45 min
 
-**Apresentação** · Meta mensurável, checkpoint em disco e validação, slide 14.
+**Apresentação** · Meta mensurável, checkpoint em disco e validação, slides 32–33.
 
 Em `lab/10`, a interface oculta o campo e o cálculo rejeita cupons com `COUPON_UNAVAILABLE`. Confirme que um pedido sem cupom ainda funciona. O checkpoint inicial deve registrar esse ID, a falha, os critérios, os caminhos locais e o próximo passo.
 
@@ -173,7 +173,7 @@ No ensaio, a meta chegou a `stalled` enquanto aguardava evidências coletadas pe
 
 ## 11. Revisão de diff com evidência · 20 min
 
-**Apresentação** · Responsabilidade humana na revisão, slide 21.
+**Apresentação** · Verificação fora do agente e responsabilidade humana na revisão, slides 34–36.
 
 O diff da branch em relação a `origin/laboratorios` troca `discountedSubtotal >= 10000` por `subtotalCents >= 10000` em `packages/checkout/src/order.ts`. Kit Completo com `TREINO30` tem líquido `9000`. O esperado é frete `1000` e total `10000`. Na proposta, o frete é `0` e o total `9000`. O controle sem cupom com Kit Clássico permanece em `10000`.
 
